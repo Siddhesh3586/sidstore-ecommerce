@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SidStore — Shop Smart, Live Better</title>
   <meta name="description" content="SidStore is a modern e-commerce website built with HTML, CSS and JavaScript." />
+  <link rel="preconnect" href="https://images.unsplash.com" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -43,7 +44,7 @@
         </div>
       </div>
       <div class="hero-card">
-        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80" alt="Premium headphones" />
+        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=70" alt="Premium headphones" fetchpriority="high" decoding="async" />
         <div class="hero-price">
           <span>Deal of the Day</span>
           <strong>Wireless Headphones</strong>
@@ -136,6 +137,14 @@
       <div id="modalContent"></div>
     </div>
   </div>
+
+  <!-- Mobile bottom navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button id="navHome"><span>🏠</span>Home</button>
+    <button id="navShop"><span>🛍️</span>Shop</button>
+    <button id="navWish"><span>❤️</span>Wishlist <em id="navWishCount">0</em></button>
+    <button id="navCart"><span>🛒</span>Cart <em id="navCartCount">0</em></button>
+  </nav>
 
   <div class="toast" id="toast" role="status"></div>
 

@@ -50,10 +50,10 @@ function visibleProducts() {
 function renderProducts() {
   const list = visibleProducts();
   $("emptyState").hidden = list.length > 0;
-  $("productGrid").innerHTML = list.map((p) => `
-    <article class="card">
+  $("productGrid").innerHTML = list.map((p, i) => `
+    <article class="card reveal" style="--d:${(i % 8) * 60}ms">
       <div class="card-img" onclick="quickView(${p.id})">
-        <img src="${p.img}" alt="${p.name}" loading="lazy" />
+        <img src="${p.img}" alt="${p.name}" loading="lazy" decoding="async" />
         ${p.tag ? `<span class="badge">${p.tag}</span>` : ""}
         <button class="wish ${wishlist.has(p.id) ? "active" : ""}"
           onclick="event.stopPropagation(); toggleWish(${p.id})" aria-label="Add to wishlist">
@@ -72,6 +72,26 @@ function renderProducts() {
         <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart 🛒</button>
       </div>
     </article>`).join("");
+  observeReveals();
+}
+
+// Lightweight scroll-reveal: one IntersectionObserver, transform/opacity only.
+const revealObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 })
+  : null;
+
+function observeReveals() {
+  document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+    if (revealObserver) revealObserver.observe(el);
+    else el.classList.add("in");
+  });
 }
 
 function cartEntries() {
@@ -85,6 +105,8 @@ function renderCart() {
   const count = entries.reduce((sum, e) => sum + e.qty, 0);
   $("cartCount").textContent = count;
   $("wishlistCount").textContent = wishlist.size;
+  if ($("navCartCount")) $("navCartCount").textContent = count;
+  if ($("navWishCount")) $("navWishCount").textContent = wishlist.size;
 
   $("cartItems").innerHTML = entries.length ? entries.map(({ product: p, qty }) => `
     <div class="cart-item">
@@ -113,6 +135,10 @@ function renderCart() {
 function addToCart(id) {
   cart[id] = (cart[id] || 0) + 1;
   save(); renderCart();
+  const btn = $("cartBtn");
+  btn.classList.remove("bounce");
+  void btn.offsetWidth; // restart the animation
+  btn.classList.add("bounce");
   toast("Added to cart 🛒");
 }
 
@@ -238,6 +264,13 @@ $("newsletterForm").addEventListener("submit", (event) => {
   event.target.reset();
   toast("Subscribed! Offers coming your way 📩");
 });
+
+// Mobile bottom navigation
+$("navHome").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+$("navShop").addEventListener("click", () =>
+  document.getElementById("products").scrollIntoView({ behavior: "smooth" }));
+$("navWish").addEventListener("click", () => $("wishlistBtn").click());
+$("navCart").addEventListener("click", () => openCart(true));
 
 // First render
 renderProducts();

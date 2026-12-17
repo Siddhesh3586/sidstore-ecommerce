@@ -13,6 +13,9 @@ A modern, fully responsive e-commerce website built with **HTML, CSS and vanilla
 - Free delivery above ₹999, otherwise ₹79
 - Checkout form with order confirmation and generated order ID
 - Newsletter signup, toast notifications, mobile-friendly layout
+- Mobile-first design with a bottom navigation bar and lightweight
+  transform/opacity animations (scroll-reveal, floating hero, cart bounce)
+  that respect `prefers-reduced-motion`; no animation libraries
 - **Admin panel** at `admin.html` — dashboard stats, product add/edit/delete,
   order list (demo login password: `admin123`)
 
