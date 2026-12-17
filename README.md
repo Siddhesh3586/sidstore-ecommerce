@@ -13,6 +13,12 @@ A modern, fully responsive e-commerce website built with **HTML, CSS and vanilla
 - Free delivery above ₹999, otherwise ₹79
 - Checkout form with order confirmation and generated order ID
 - Newsletter signup, toast notifications, mobile-friendly layout
+- **Admin panel** at `admin.html` — dashboard stats, product add/edit/delete,
+  order list (demo login password: `admin123`)
+
+> ⚠️ The admin panel is a front-end demo: the password is visible in the code
+> and products/orders are stored in the browser's `localStorage`. For a real
+> store, connect a backend such as Firebase or Supabase with proper auth.
 
 ## 🚀 Run locally
 
@@ -44,15 +50,19 @@ git push -u origin main
 
 ```
 sidstore-ecommerce/
-├── index.html   # Page structure
-├── style.css    # All styling (responsive)
-├── script.js    # Products, cart, wishlist, checkout logic
+├── index.html   # Storefront page
+├── style.css    # Storefront styling (responsive)
+├── products.js  # Default product catalogue (shared)
+├── script.js    # Cart, wishlist, checkout logic
+├── admin.html   # Admin panel page
+├── admin.css    # Admin panel styling
+├── admin.js     # Admin dashboard, product & order management
 └── README.md
 ```
 
 ## 🔧 Customize
 
-- **Products:** edit the `PRODUCTS` array at the top of `script.js`.
+- **Products:** use the admin panel, or edit the `DEFAULT_PRODUCTS` array in `products.js`.
 - **Store name / colours:** change the logo text in `index.html` and the CSS variables (`--brand`, `--brand2`) in `style.css`.
 - **Promo code:** search for `SID10` in `script.js`.
 
