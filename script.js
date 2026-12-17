@@ -121,7 +121,7 @@ function renderCart() {
       </div>
       <button class="remove" onclick="removeItem(${p.id})">Remove</button>
     </div>`).join("")
-    : `<p class="empty">Your cart is empty 🛒<br />Add something you love!</p>`;
+    : `<div class="empty"><span class="empty-icon">🛒</span>Your cart is empty<small>Add something you love!</small></div>`;
 
   const subtotal = entries.reduce((sum, e) => sum + e.product.price * e.qty, 0);
   const delivery = subtotal === 0 || subtotal >= 999 ? 0 : 79;
@@ -130,6 +130,18 @@ function renderCart() {
   $("deliveryFee").textContent = delivery === 0 ? "FREE" : inr(delivery);
   $("discount").textContent = "−" + inr(discount);
   $("grandTotal").textContent = inr(subtotal + delivery - discount);
+
+  // Free-delivery progress (visual only — totals above are unchanged)
+  const shipFill = $("shipBarFill"), shipMsg = $("shipMsg"), shipBar = $("shipBar");
+  if (shipFill && shipMsg) {
+    shipFill.style.width = Math.min(100, (subtotal / 999) * 100) + "%";
+    shipMsg.textContent = subtotal >= 999
+      ? "🎉 Free delivery unlocked!"
+      : subtotal > 0
+        ? `Add ${inr(999 - subtotal)} more for FREE delivery`
+        : "Free delivery on orders above ₹999";
+    if (shipBar) shipBar.setAttribute("aria-valuenow", Math.min(subtotal, 999));
+  }
 }
 
 function addToCart(id) {
@@ -272,6 +284,26 @@ $("navShop").addEventListener("click", () =>
 $("navWish").addEventListener("click", () => $("wishlistBtn").click());
 $("navCart").addEventListener("click", () => openCart(true));
 
+// Hero stats count-up (transform-free, respects reduced motion)
+function countUpStats() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = parseFloat(el.dataset.count);
+    const decimals = Number(el.dataset.decimals || 0);
+    const suffix = el.dataset.suffix || "";
+    if (reduce) { el.textContent = target.toFixed(decimals) + suffix; return; }
+    const start = performance.now(), duration = 1300;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (target * eased).toFixed(decimals) + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 // First render
 renderProducts();
 renderCart();
+countUpStats();
